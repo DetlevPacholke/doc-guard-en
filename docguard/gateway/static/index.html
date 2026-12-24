@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gateway</title><link rel="stylesheet" href="static/app.css"><link rel="stylesheet" href="static/gateway.css"><script src="static/app.js" defer></script>
+</head>
+<body>
+<main>
+  <nav id="nav" hidden aria-label="Areas"><strong>Gateway</strong><a href="#overview" class="reviewer">Overview</a><a href="#documents">Documents</a><a href="#text_check" class="reviewer">Text check</a><a href="#admin" class="admin">Administration</a><a href="#audit_log" class="admin">Audit log</a>
+    <span class="right"><a id="home" hidden>Back to portal</a> <span id="who" class="mut"></span> <a href="#password" class="own">Password</a> <button id="logout" type="button" class="plain small own">Sign out</button></span></nav>
+  <p id="msg" role="alert" hidden></p>
+  <div id="view"></div>
+  <footer class="mut">doc-guard {{version}}. A finding is a suspicion, not proof. “Released” means: the available checks found nothing, or a person decided.</footer>
+</main>
+
+<template id="t-setup"><h1>Set up the gateway</h1><p class="mut">Create the first administrator. The setup code is shown in the program window and in the file setup-code.txt in the store.</p>
+  <form class="card narrow"><label>Setup code<input name="code" required autocomplete="off"></label><label>Name<input name="name" required maxlength="60" autocomplete="username"></label>
+  <label>Password, at least 12 characters<input name="password" type="password" required minlength="12" autocomplete="new-password"></label><button>Set up</button></form></template>
+
+<template id="t-login"><h1>Sign in</h1>
+  <form class="card narrow"><label>Name<input name="name" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button>Sign in</button></form></template>
+
+<template id="t-password"><h1>Change password</h1><p class="mut">You will need to sign in again afterwards.</p>
+  <form class="card narrow"><label>Current password<input name="old_password" type="password" required autocomplete="current-password"></label><label>New password, at least 12 characters<input name="new_password" type="password" required minlength="12" autocomplete="new-password"></label><button>Change</button></form></template>
+
+<template id="t-overview"><h1>Overview</h1>
+  <div id="kpis"></div>
+  <section class="card"><h2>Scanned documents per day</h2><p class="mut">Last 30 days by date received, result of the automatic scan</p>
+    <div id="legend"></div><div id="chart"></div>
+    <details><summary>As a table</summary><div class="scroll"><table><thead><tr><th>Day</th><th>Clear</th><th>Flagged</th><th>Not scannable</th></tr></thead><tbody id="days"></tbody></table></div></details></section>
+  <div class="cols"><section class="card"><h2>Most frequent findings</h2><p class="mut">Last 30 days</p><div id="marks"></div></section>
+  <section class="card"><h2>Areas</h2><p class="mut">All existing documents</p><table><thead><tr><th>Area</th><th>Documents</th><th>Open</th></tr></thead><tbody id="areas"></tbody></table></section></div></template>
+
+<template id="t-documents"><h1>Documents</h1>
+  <section id="drop" class="reviewer"><p><strong>Drop PDF, DOCX or image files here</strong></p>
+    <p><label class="inline">Area <span id="areabox"></span></label> <button id="pick" type="button">Choose files</button></p>
+    <p class="mut">Documents without suspicious content are released automatically. Everything else waits here for a decision. <span id="limits"></span></p>
+    <input id="files" type="file" multiple hidden></section>
+  <div id="tabs" class="reviewer" role="group" aria-label="View"></div>
+  <form id="filter" class="row"><label>Search by name<input name="search" type="search" maxlength="200"></label><label>Area<select name="area"><option value="">All</option></select></label>
+    <label>Received from<input name="since" type="date"></label><label>to<input name="until" type="date"></label><button class="plain">Filter</button><a id="csv" class="reviewer">Download as CSV</a></form>
+  <div id="bulk" class="card" hidden><p><strong id="picked"></strong> Releasing works only one by one, after looking at the text.</p>
+    <label for="bulkreason">Reason for rejecting (recorded in the audit log)</label><textarea id="bulkreason" rows="2" maxlength="1000"></textarea><p id="bulkbuttons"></p></div>
+  <p id="empty" class="mut" hidden></p>
+  <table id="list" hidden><thead><tr><th class="sel reviewer"><input type="checkbox" id="all" aria-label="Select all on this page"></th><th>File</th><th class="opt">Area</th><th>State</th><th class="opt">Received</th></tr></thead><tbody></tbody></table>
+  <p id="pages"></p></template>
+
+<template id="t-document"><p><a href="#documents">Back to the list</a></p><h1 id="name"></h1><p id="meta" class="mut"></p>
+  <p id="why" class="note" hidden></p><p id="twins" class="note" hidden></p>
+  <section class="card reviewer" id="decide"><h2>Decision</h2><p id="hint"></p>
+    <label for="reason">Reason (recorded in the audit log)</label><textarea id="reason" rows="2" maxlength="1000"></textarea><p id="buttons"></p></section>
+  <h2>Text for the AI</h2><p class="mut">Exactly this text is handed out after the release. Hidden text is not included.</p><pre id="text" tabindex="0"></pre>
+  <div class="reviewer"><h2>Scan report</h2><p><a id="full" target="_blank" rel="noopener">Report in a new tab</a> · <a id="orig" download>Download original</a> <span class="mut">Open suspicious originals with care.</span></p><iframe id="report" title="Scan report" sandbox="allow-modals"></iframe>
+  <h2>History</h2><table><tbody id="history"></tbody></table></div></template>
+
+<template id="t-text_check"><h1>Text check</h1><p class="mut">Checks pasted text, such as an email or a web page, for instructions to an AI and for invisible characters. The text is not stored.</p>
+  <form id="f-text"><label>Text<textarea name="text" rows="10" required maxlength="200000"></textarea></label><button>Check</button></form><div id="found" aria-live="polite"></div></template>
+
+<template id="t-admin"><h1>Administration</h1><div id="sub" role="group" aria-label="Sections of the administration"></div><div id="part"></div></template>
+
+<template id="t-users"><p class="mut">Readers only see released texts. Reviewers submit and decide. Administrators may do everything. Use areas to restrict an account to certain areas.</p>
+  <p id="portalnote" class="note" hidden>Accounts marked “Portal” are created at the first sign-in through the portal. Their role is assigned there. Areas and locks apply here.</p>
+  <div class="scroll"><table><thead><tr><th>Name</th><th>Role</th><th>Areas</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="users"></tbody></table></div>
+  <h2>Create user</h2><form id="f-user" class="row"><label>Name<input name="name" required maxlength="60" autocomplete="off"></label><label>Password, at least 12 characters<input name="password" type="password" required minlength="12" autocomplete="new-password"></label><label>Role<select name="role"><option value="reader">Reader</option><option value="reviewer" selected>Reviewer</option><option value="admin">Administrator</option></select></label><label>Areas, separated by commas (empty: all)<input name="areas"></label><button>Create user</button></form>
+  <dialog id="edit"><form><h2 id="editname"></h2><label id="editrole">Role<select name="role"><option value="reader">Reader</option><option value="reviewer">Reviewer</option><option value="admin">Administrator</option></select></label><label>Areas, separated by commas (empty: all)<input name="areas"></label><label id="editpw">New password (empty: unchanged)<input name="password" type="password" minlength="12" autocomplete="new-password"></label><p id="editmsg" class="bad" role="alert"></p><button>Save</button> <button type="button" id="cancel" class="plain">Cancel</button></form></dialog></template>
+
+<template id="t-clients"><p class="mut">For programs and AI. “Read” only delivers released texts of the area. “Submit” accepts documents but does not hand out any text.</p>
+  <div id="key" class="card" hidden><p><strong>New key.</strong> It is shown only now. Store it in a password manager or with mcp-start.ps1, not in a chat.</p><p><code id="keytext"></code> <button type="button" id="copy" class="plain small">Copy</button></p></div>
+  <div class="scroll"><table><thead><tr><th>Name</th><th>Permission</th><th>Area</th><th>Last used</th><th>Valid until</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="clients"></tbody></table></div>
+  <h2>Create access key</h2><form id="f-client" class="row"><label>Name<input name="name" required maxlength="60"></label><label>Permission<select name="permission"><option value="read">Read</option><option value="submit">Submit</option></select></label><label>Area<input name="area" value="Allgemein" required maxlength="60"></label><label>Valid for days (0: unlimited)<input name="days" type="number" min="0" max="3650" value="0" required></label><button>Create access key</button></form></template>
+
+<template id="t-options"><form id="f-options" class="card">
+  <h2>Release</h2><label class="check"><input type="checkbox" name="four_eyes"> Four-eyes release: two different people have to confirm a release from quarantine</label>
+  <label>Areas without automatic release, one per line<textarea name="manual_areas" rows="3"></textarea></label>
+  <label>Custom search terms, one per line. Documents with a match wait for a decision.<textarea name="terms" rows="4"></textarea></label>
+  <h2>Intake</h2><label>Largest file in MB (1 to 50)<input name="max_mb" type="number" min="1" max="50" required></label><fieldset><legend>Allowed file types</legend><div id="types"></div></fieldset>
+  <h2>Retention</h2><label>Delete released and rejected documents after days (0: never)<input name="retention_days" type="number" min="0" max="3650" required></label>
+  <button>Save</button> <span id="saved" class="good" role="status"></span></form><p class="mut">The options can only make checks stricter. They never release anything the scan holds back.</p></template>
+
+<template id="t-system"><table><tbody id="sys"></tbody></table><h2>Self-test</h2><p class="mut">Checks text recognition, detection and encryption with its own test images. Takes up to a minute.</p><p><button id="selftest" type="button">Start self-test</button></p><table id="testtable" hidden><tbody id="tests"></tbody></table></template>
+
+<template id="t-audit_log"><h1>Audit log</h1><p id="intact"></p><form id="f-log" class="row"><label>Search person, action, document and detail<input name="search" type="search" maxlength="200"></label><button class="plain">Search</button><a id="logcsv">Download as CSV</a></form><table><thead><tr><th>Time</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead><tbody id="log"></tbody></table><p id="more"></p></template>
+</body>
+</html>

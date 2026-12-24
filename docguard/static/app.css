@@ -1,0 +1,18 @@
+:root{color-scheme:light dark;--ink:#17212e;--mut:#5a6675;--line:#d9dfe7;--bg:#f5f7fa;--acc:#1f4e8c;--card:#fff;--on:#fff;--edge:#a9b6c6;--soft:#eaf1fa;--red:#8c1d18;--redbg:#f9dedc;--amber:#7a4b00;--amberbg:#fdebc8;--green:#1d5a36;--greenbg:#d8efe0;--grey:#dfe3e8}
+@media(prefers-color-scheme:dark){:root{--ink:#e8ecf1;--mut:#a3aebb;--line:#343c46;--bg:#121519;--acc:#8fbaf0;--card:#191c21;--on:#10141a;--edge:#5b6775;--soft:#1f2a38;--red:#ffb4ab;--redbg:#4a1c19;--amber:#ffd58a;--amberbg:#453000;--green:#9fdcb6;--greenbg:#143824;--grey:#333b45}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:40px 20px}h1{font-size:26px;line-height:1.25;margin:0 0 8px}h2{font-size:18px;margin:32px 0 10px}
+header p{margin:0 0 24px;color:var(--mut)}.mut{color:var(--mut);font-size:14px}
+#drop{background:var(--card);border:2px dashed var(--edge);border-radius:10px;padding:28px 20px;text-align:center}#drop.over{border-color:var(--acc);background:var(--soft)}
+#drop p{margin:6px 0}
+button{font:inherit;padding:8px 16px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:var(--on);cursor:pointer}
+button.plain{background:var(--card);color:var(--acc)}button:focus-visible,a:focus-visible{outline:3px solid #8db4e6;outline-offset:2px}
+#msg{background:var(--redbg);color:var(--red);border-radius:6px;padding:10px 14px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--line)}
+th{font-size:14px;color:var(--mut);font-weight:600}td:first-child{overflow-wrap:anywhere}td:last-child{text-align:right;white-space:nowrap}
+a{color:var(--acc)}td button{padding:3px 10px;font-size:14px;margin-left:12px}
+.b{display:inline-block;padding:2px 9px;border-radius:4px;font-size:14px;font-weight:600;background:var(--grey)}
+.b.quarantine{background:var(--redbg);color:var(--red)}.b.not_scannable{background:var(--grey)}.b.note{background:var(--amberbg);color:var(--amber)}.b.cleared{background:var(--greenbg);color:var(--green)}
+footer{margin-top:36px}.sr{position:absolute;left:-9999px}
+@media(max-width:600px){th:nth-child(3),td:nth-child(3){display:none}td:last-child{white-space:normal}}

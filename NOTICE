@@ -1,0 +1,7 @@
+doc-guard
+Copyright 2026 Detlev Pacholke
+
+Licensed under the Apache License, Version 2.0, see LICENSE.
+
+The packages listed in requirements.txt are downloaded individually during setup
+and have their own licenses, including MIT, BSD, Apache-2.0, PSF and MPL-2.0 (pikepdf).

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="token" content="{{token}}">
+<title>doc-guard</title><link rel="stylesheet" href="/static/app.css"><script src="/static/app.js" defer></script>
+</head>
+<body>
+<main>
+  <header><h1>Scan documents for hidden AI instructions</h1>
+  <p>The scan runs on this computer only. The uploaded copy is deleted afterwards, the report stays until you delete it.</p></header>
+  <section id="drop">
+    <p><strong>Drop PDF, DOCX or image files here</strong></p>
+    <p><button id="pick" type="button">Choose files</button> <button id="pickdir" type="button" class="plain">Choose folder</button></p>
+    <p class="mut">JPG, PNG, WEBP, TIFF, GIF and BMP. At most 50 MB per file</p>
+    <input id="files" type="file" multiple accept=".pdf,.docx,.jpg,.jpeg,.png,.webp,.tif,.tiff,.gif,.bmp" hidden><input id="dir" type="file" webkitdirectory hidden>
+  </section>
+  <p id="msg" role="alert" hidden></p>
+  <section aria-live="polite">
+    <h2>Scans</h2>
+    <p id="empty" class="mut">No documents scanned yet.</p>
+    <table id="list" hidden><thead><tr><th>File</th><th>Result</th><th>Findings</th><th><span class="sr">Actions</span></th></tr></thead><tbody></tbody></table>
+  </section>
+  <footer class="mut">doc-guard {{version}}. A finding is a suspicion, not proof. “Cleared” means: the available checks found nothing.</footer>
+</main>
+</body>
+</html>
